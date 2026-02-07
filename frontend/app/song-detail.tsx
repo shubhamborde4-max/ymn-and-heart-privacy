@@ -26,27 +26,19 @@ export default function SongDetailScreen() {
   const defaultScript: ScriptType = hasEnglishLyrics ? 'English' : 'Devanagari';
   const [currentScript, setCurrentScript] = useState<ScriptType>(defaultScript);
   
-  // Zoom functionality
-  const scale = useSharedValue(1);
-  const savedScale = useSharedValue(1);
+  // Simple zoom with buttons
+  const [fontSize, setFontSize] = useState(16);
   
-  const pinchGesture = Gesture.Pinch()
-    .onUpdate((e) => {
-      scale.value = savedScale.value * e.scale;
-    })
-    .onEnd(() => {
-      savedScale.value = scale.value;
-    });
+  const handleZoomIn = () => {
+    setFontSize(prev => Math.min(prev + 2, 32)); // Max 32
+  };
   
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ scale: Math.min(Math.max(scale.value, 0.8), 3) }],
-    };
-  });
+  const handleZoomOut = () => {
+    setFontSize(prev => Math.max(prev - 2, 12)); // Min 12
+  };
   
   const handleResetZoom = () => {
-    scale.value = withSpring(1);
-    savedScale.value = 1;
+    setFontSize(16);
   };
 
   if (!song) {
@@ -73,86 +65,103 @@ export default function SongDetailScreen() {
       : song.lyrics_english || song.lyrics_devanagari || '';
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <View style={styles.container}>
-        <ScrollView style={styles.scrollView}>
-          {/* Song Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>{displayTitle}</Text>
-            <View style={styles.metaContainer}>
-              <View style={styles.metaChip}>
-                <Ionicons name="language" size={14} color="#4A90E2" />
-                <Text style={styles.metaText}>{song.song_language}</Text>
-              </View>
+    <View style={styles.container}>
+      <ScrollView style={styles.scrollView}>
+        {/* Song Header */}
+        <View style={styles.header}>
+          <Text style={styles.title}>{displayTitle}</Text>
+          <View style={styles.metaContainer}>
+            <View style={styles.metaChip}>
+              <Ionicons name="language" size={14} color="#4A90E2" />
+              <Text style={styles.metaText}>{song.song_language}</Text>
             </View>
           </View>
+        </View>
 
-          {/* Script Toggle */}
-          {canToggleScript && (
-            <View style={styles.toggleContainer}>
-              <TouchableOpacity
+        {/* Script Toggle */}
+        {canToggleScript && (
+          <View style={styles.toggleContainer}>
+            <TouchableOpacity
+              style={[
+                styles.toggleButton,
+                currentScript === 'English' && styles.toggleButtonActive,
+              ]}
+              onPress={() => setCurrentScript('English')}
+            >
+              <Text
                 style={[
-                  styles.toggleButton,
-                  currentScript === 'English' && styles.toggleButtonActive,
+                  styles.toggleText,
+                  currentScript === 'English' && styles.toggleTextActive,
                 ]}
-                onPress={() => setCurrentScript('English')}
               >
-                <Text
-                  style={[
-                    styles.toggleText,
-                    currentScript === 'English' && styles.toggleTextActive,
-                  ]}
-                >
-                  English
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+                English
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.toggleButton,
+                currentScript === 'Devanagari' && styles.toggleButtonActive,
+              ]}
+              onPress={() => setCurrentScript('Devanagari')}
+            >
+              <Text
                 style={[
-                  styles.toggleButton,
-                  currentScript === 'Devanagari' && styles.toggleButtonActive,
+                  styles.toggleText,
+                  currentScript === 'Devanagari' && styles.toggleTextActive,
                 ]}
-                onPress={() => setCurrentScript('Devanagari')}
               >
-                <Text
-                  style={[
-                    styles.toggleText,
-                    currentScript === 'Devanagari' && styles.toggleTextActive,
-                  ]}
-                >
-                  Devanagari
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-          
-          {/* Zoom Controls */}
-          <View style={styles.zoomControls}>
-            <Ionicons name="search" size={16} color="#666" />
-            <Text style={styles.zoomHint}>Pinch to zoom lyrics</Text>
-            <TouchableOpacity onPress={handleResetZoom} style={styles.resetButton}>
-              <Ionicons name="refresh" size={16} color="#4A90E2" />
-              <Text style={styles.resetText}>Reset</Text>
+                Devanagari
+              </Text>
             </TouchableOpacity>
           </View>
+        )}
+        
+        {/* Easy Zoom Controls with Buttons */}
+        <View style={styles.zoomControls}>
+          <TouchableOpacity 
+            style={[styles.zoomButton, fontSize <= 12 && styles.zoomButtonDisabled]}
+            onPress={handleZoomOut}
+            disabled={fontSize <= 12}
+          >
+            <Ionicons name="remove-circle" size={32} color={fontSize <= 12 ? '#CCC' : '#4A90E2'} />
+          </TouchableOpacity>
+          
+          <View style={styles.zoomInfo}>
+            <Text style={styles.zoomLabel}>Text Size</Text>
+            <Text style={styles.zoomValue}>{fontSize}px</Text>
+          </View>
+          
+          <TouchableOpacity 
+            style={[styles.zoomButton, fontSize >= 32 && styles.zoomButtonDisabled]}
+            onPress={handleZoomIn}
+            disabled={fontSize >= 32}
+          >
+            <Ionicons name="add-circle" size={32} color={fontSize >= 32 ? '#CCC' : '#4A90E2'} />
+          </TouchableOpacity>
+          
+          <TouchableOpacity onPress={handleResetZoom} style={styles.resetButton}>
+            <Ionicons name="refresh" size={20} color="#4A90E2" />
+            <Text style={styles.resetText}>Reset</Text>
+          </TouchableOpacity>
+        </View>
 
-          {/* Lyrics with Zoom */}
-          <GestureDetector gesture={pinchGesture}>
-            <Animated.View style={[styles.lyricsContainer, animatedStyle]}>
-              {displayLyrics ? (
-                <Text style={styles.lyricsText}>{displayLyrics}</Text>
-              ) : (
-                <View style={styles.noLyricsContainer}>
-                  <Ionicons name="document-text-outline" size={48} color="#CCC" />
-                  <Text style={styles.noLyricsText}>
-                    Lyrics not available in {currentScript} script
-                  </Text>
-                </View>
-              )}
-            </Animated.View>
-          </GestureDetector>
-        </ScrollView>
-      </View>
-    </GestureHandlerRootView>
+        {/* Lyrics with Dynamic Font Size */}
+        <View style={styles.lyricsContainer}>
+          {displayLyrics ? (
+            <Text style={[styles.lyricsText, { fontSize: fontSize, lineHeight: fontSize * 1.75 }]}>
+              {displayLyrics}
+            </Text>
+          ) : (
+            <View style={styles.noLyricsContainer}>
+              <Ionicons name="document-text-outline" size={48} color="#CCC" />
+              <Text style={styles.noLyricsText}>
+                Lyrics not available in {currentScript} script
+              </Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
