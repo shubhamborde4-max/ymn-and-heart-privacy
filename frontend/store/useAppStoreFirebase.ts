@@ -179,34 +179,43 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       console.log('Seeding Firebase with initial data...');
       
-      // Check if data already exists
-      const songsSnapshot = await getDocs(collection(db, 'songs'));
-      const tagsSnapshot = await getDocs(collection(db, 'tags'));
+      // Set a timeout for Firebase operations
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Firebase timeout')), 5000)
+      );
       
-      if (songsSnapshot.empty) {
-        console.log('Adding songs to Firebase...');
-        for (const song of mockSongs) {
-          const { id, ...songData } = song;
-          await addDoc(collection(db, 'songs'), songData);
+      const seedPromise = (async () => {
+        // Check if data already exists
+        const songsSnapshot = await getDocs(collection(db, 'songs'));
+        const tagsSnapshot = await getDocs(collection(db, 'tags'));
+        
+        if (songsSnapshot.empty) {
+          console.log('Adding songs to Firebase...');
+          for (const song of mockSongs) {
+            const { id, ...songData } = song;
+            await addDoc(collection(db, 'songs'), songData);
+          }
+          console.log(`✅ Added ${mockSongs.length} songs to Firebase`);
+        } else {
+          console.log('Songs already exist in Firebase');
         }
-        console.log(`✅ Added ${mockSongs.length} songs to Firebase`);
-      } else {
-        console.log('Songs already exist in Firebase');
-      }
+        
+        if (tagsSnapshot.empty) {
+          console.log('Adding tags to Firebase...');
+          for (const tag of mockTags) {
+            const { id, ...tagData } = tag;
+            await addDoc(collection(db, 'tags'), tagData);
+          }
+          console.log(`✅ Added ${mockTags.length} tags to Firebase`);
+        } else {
+          console.log('Tags already exist in Firebase');
+        }
+      })();
       
-      if (tagsSnapshot.empty) {
-        console.log('Adding tags to Firebase...');
-        for (const tag of mockTags) {
-          const { id, ...tagData } = tag;
-          await addDoc(collection(db, 'tags'), tagData);
-        }
-        console.log(`✅ Added ${mockTags.length} tags to Firebase`);
-      } else {
-        console.log('Tags already exist in Firebase');
-      }
+      await Promise.race([seedPromise, timeoutPromise]);
     } catch (error) {
-      console.error('Error seeding Firebase:', error);
-      throw error;
+      console.warn('Firebase seeding failed or timed out:', error);
+      throw error; // Re-throw to trigger fallback
     }
   },
 
