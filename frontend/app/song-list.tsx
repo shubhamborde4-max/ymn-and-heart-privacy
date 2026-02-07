@@ -85,7 +85,7 @@ export default function SongListScreen() {
         <FlatList
           data={filteredSongs}
           renderItem={renderSongItem}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item, index) => item.id || `filtered-song-${index}`}
           contentContainerStyle={styles.listContent}
         />
       ) : (
