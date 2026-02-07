@@ -37,14 +37,13 @@ export default function SongDetailScreen() {
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   
-  const pinchHandler = useAnimatedGestureHandler({
-    onActive: (event) => {
-      scale.value = savedScale.value * event.scale;
-    },
-    onEnd: () => {
+  const pinchGesture = Gesture.Pinch()
+    .onUpdate((e) => {
+      scale.value = savedScale.value * e.scale;
+    })
+    .onEnd(() => {
       savedScale.value = scale.value;
-    },
-  });
+    });
   
   const animatedStyle = useAnimatedStyle(() => {
     return {
