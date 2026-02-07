@@ -32,6 +32,30 @@ export default function SongDetailScreen() {
   // Auto-select script based on available lyrics
   const defaultScript: ScriptType = hasEnglishLyrics ? 'English' : 'Devanagari';
   const [currentScript, setCurrentScript] = useState<ScriptType>(defaultScript);
+  
+  // Zoom functionality
+  const scale = useSharedValue(1);
+  const savedScale = useSharedValue(1);
+  
+  const pinchHandler = useAnimatedGestureHandler({
+    onActive: (event) => {
+      scale.value = savedScale.value * event.scale;
+    },
+    onEnd: () => {
+      savedScale.value = scale.value;
+    },
+  });
+  
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ scale: Math.min(Math.max(scale.value, 0.8), 3) }],
+    };
+  });
+  
+  const handleResetZoom = () => {
+    scale.value = withSpring(1);
+    savedScale.value = 1;
+  };
 
   if (!song) {
     return (
@@ -57,72 +81,86 @@ export default function SongDetailScreen() {
       : song.lyrics_english || song.lyrics_devanagari || '';
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.scrollView}>
-        {/* Song Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>{displayTitle}</Text>
-          <View style={styles.metaContainer}>
-            <View style={styles.metaChip}>
-              <Ionicons name="language" size={14} color="#4A90E2" />
-              <Text style={styles.metaText}>{song.song_language}</Text>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <View style={styles.container}>
+        <ScrollView style={styles.scrollView}>
+          {/* Song Header */}
+          <View style={styles.header}>
+            <Text style={styles.title}>{displayTitle}</Text>
+            <View style={styles.metaContainer}>
+              <View style={styles.metaChip}>
+                <Ionicons name="language" size={14} color="#4A90E2" />
+                <Text style={styles.metaText}>{song.song_language}</Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        {/* Script Toggle */}
-        {canToggleScript && (
-          <View style={styles.toggleContainer}>
-            <TouchableOpacity
-              style={[
-                styles.toggleButton,
-                currentScript === 'English' && styles.toggleButtonActive,
-              ]}
-              onPress={() => setCurrentScript('English')}
-            >
-              <Text
+          {/* Script Toggle */}
+          {canToggleScript && (
+            <View style={styles.toggleContainer}>
+              <TouchableOpacity
                 style={[
-                  styles.toggleText,
-                  currentScript === 'English' && styles.toggleTextActive,
+                  styles.toggleButton,
+                  currentScript === 'English' && styles.toggleButtonActive,
                 ]}
+                onPress={() => setCurrentScript('English')}
               >
-                English
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.toggleButton,
-                currentScript === 'Devanagari' && styles.toggleButtonActive,
-              ]}
-              onPress={() => setCurrentScript('Devanagari')}
-            >
-              <Text
+                <Text
+                  style={[
+                    styles.toggleText,
+                    currentScript === 'English' && styles.toggleTextActive,
+                  ]}
+                >
+                  English
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[
-                  styles.toggleText,
-                  currentScript === 'Devanagari' && styles.toggleTextActive,
+                  styles.toggleButton,
+                  currentScript === 'Devanagari' && styles.toggleButtonActive,
                 ]}
+                onPress={() => setCurrentScript('Devanagari')}
               >
-                Devanagari
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* Lyrics */}
-        <View style={styles.lyricsContainer}>
-          {displayLyrics ? (
-            <Text style={styles.lyricsText}>{displayLyrics}</Text>
-          ) : (
-            <View style={styles.noLyricsContainer}>
-              <Ionicons name="document-text-outline" size={48} color="#CCC" />
-              <Text style={styles.noLyricsText}>
-                Lyrics not available in {currentScript} script
-              </Text>
+                <Text
+                  style={[
+                    styles.toggleText,
+                    currentScript === 'Devanagari' && styles.toggleTextActive,
+                  ]}
+                >
+                  Devanagari
+                </Text>
+              </TouchableOpacity>
             </View>
           )}
-        </View>
-      </ScrollView>
-    </View>
+          
+          {/* Zoom Controls */}
+          <View style={styles.zoomControls}>
+            <Ionicons name="search" size={16} color="#666" />
+            <Text style={styles.zoomHint}>Pinch to zoom lyrics</Text>
+            <TouchableOpacity onPress={handleResetZoom} style={styles.resetButton}>
+              <Ionicons name="refresh" size={16} color="#4A90E2" />
+              <Text style={styles.resetText}>Reset</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Lyrics with Zoom */}
+          <PinchGestureHandler onGestureEvent={pinchHandler}>
+            <Animated.View style={[styles.lyricsContainer, animatedStyle]}>
+              {displayLyrics ? (
+                <Text style={styles.lyricsText}>{displayLyrics}</Text>
+              ) : (
+                <View style={styles.noLyricsContainer}>
+                  <Ionicons name="document-text-outline" size={48} color="#CCC" />
+                  <Text style={styles.noLyricsText}>
+                    Lyrics not available in {currentScript} script
+                  </Text>
+                </View>
+              )}
+            </Animated.View>
+          </PinchGestureHandler>
+        </ScrollView>
+      </View>
+    </GestureHandlerRootView>
   );
 }
 
