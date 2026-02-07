@@ -3,15 +3,15 @@ import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 
 // Firebase web configuration
-// Note: These are safe to expose in client-side code
-// TODO: Get the actual Web API key from Firebase Console > Project Settings > General > Web API Key
+// These credentials are safe to expose in client-side code
 const firebaseConfig = {
-  apiKey: "AIzaSyDQqwxOBqV8KrKJ7Y0a8zXiRXBxKvYx9xE", // Replace with actual Web API Key from Firebase Console
+  apiKey: "AIzaSyDD3G_gBlT7w72BtbImHffQ--TCuhF4C-s",
   authDomain: "lyrics-fefa9.firebaseapp.com",
   projectId: "lyrics-fefa9",
   storageBucket: "lyrics-fefa9.firebasestorage.app",
-  messagingSenderId: "105358252649135776703",
-  appId: "1:105358252649135776703:web:abc123" // Replace with actual app ID from Firebase Console
+  messagingSenderId: "744287950681",
+  appId: "1:744287950681:web:1e85344f77f979299d1e48",
+  measurementId: "G-9FFHYXRWYF"
 };
 
 // Initialize Firebase only once
