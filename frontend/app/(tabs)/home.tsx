@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useAppStore } from '../../store/useAppStore';
+import { useAppStore } from '../../store/useAppStoreFirebase';
 import { LanguageFilter, ScriptType } from '../../types';
 
 const ENGLISH_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');

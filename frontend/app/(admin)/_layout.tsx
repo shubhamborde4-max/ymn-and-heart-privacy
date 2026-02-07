@@ -1,6 +1,6 @@
 import { Tabs, Redirect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAppStore } from '../../store/useAppStore';
+import { useAppStore } from '../../store/useAppStoreFirebase';
 
 export default function AdminLayout() {
   const isAdminLoggedIn = useAppStore((state) => state.isAdminLoggedIn);

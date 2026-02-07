@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useAppStore } from '../../store/useAppStore';
+import { useAppStore } from '../../store/useAppStoreFirebase';
 
 export default function SettingsScreen() {
   const router = useRouter();
