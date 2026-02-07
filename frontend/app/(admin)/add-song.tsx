@@ -227,9 +227,9 @@ export default function AddSongScreen() {
 
           <Text style={styles.inputLabel}>Language *</Text>
           <View style={styles.languageButtons}>
-            {(['English', 'Hindi', 'Marathi'] as const).map((lang) => (
+            {(['English', 'Hindi', 'Marathi'] as const).map((lang, index) => (
               <TouchableOpacity
-                key={lang}
+                key={`add-lang-${lang}-${index}`}
                 style={[
                   styles.languageChip,
                   form.song_language === lang && styles.languageChipActive,
