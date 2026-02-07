@@ -1,0 +1,265 @@
+import { create } from 'zustand';
+import { 
+  collection, 
+  getDocs, 
+  addDoc, 
+  updateDoc, 
+  deleteDoc, 
+  doc,
+  onSnapshot,
+  query,
+  Timestamp
+} from 'firebase/firestore';
+import { db } from '../config/firebaseConfig';
+import { Song, Tag, LanguageFilter, ScriptType } from '../types';
+import { mockSongs, mockTags } from '../data/mockSongs';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+interface AppState {
+  // Data
+  songs: Song[];
+  tags: Tag[];
+  
+  // Loading states
+  isLoading: boolean;
+  
+  // Filters
+  languageFilter: LanguageFilter;
+  scriptType: ScriptType;
+  searchQuery: string;
+  
+  // Admin
+  isAdminLoggedIn: boolean;
+  
+  // Actions
+  setSongs: (songs: Song[]) => void;
+  addSong: (song: Omit<Song, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
+  updateSong: (id: string, song: Partial<Song>) => Promise<void>;
+  deleteSong: (id: string) => Promise<void>;
+  
+  setTags: (tags: Tag[]) => void;
+  addTag: (tag: Omit<Tag, 'id' | 'created_at'>) => Promise<void>;
+  deleteTag: (id: string) => Promise<void>;
+  
+  setLanguageFilter: (filter: LanguageFilter) => void;
+  setScriptType: (script: ScriptType) => void;
+  setSearchQuery: (query: string) => void;
+  
+  login: (username: string, password: string) => Promise<boolean>;
+  logout: () => void;
+  
+  // Initialize
+  initialize: () => Promise<void>;
+  initializeFirestoreListeners: () => void;
+  seedFirebaseData: () => Promise<void>;
+}
+
+export const useAppStore = create<AppState>((set, get) => ({
+  songs: [],
+  tags: [],
+  isLoading: true,
+  languageFilter: 'All',
+  scriptType: 'English',
+  searchQuery: '',
+  isAdminLoggedIn: false,
+
+  setSongs: (songs) => set({ songs }),
+  
+  addSong: async (songData) => {
+    try {
+      const newSong = {
+        ...songData,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      
+      const docRef = await addDoc(collection(db, 'songs'), newSong);
+      
+      // Update local state immediately
+      set((state) => ({
+        songs: [...state.songs, { ...newSong, id: docRef.id }],
+      }));
+    } catch (error) {
+      console.error('Error adding song:', error);
+      throw error;
+    }
+  },
+  
+  updateSong: async (id, updates) => {
+    try {
+      const songRef = doc(db, 'songs', id);
+      const updateData = {
+        ...updates,
+        updated_at: new Date().toISOString(),
+      };
+      
+      await updateDoc(songRef, updateData);
+      
+      // Update local state immediately
+      set((state) => ({
+        songs: state.songs.map((song) =>
+          song.id === id ? { ...song, ...updateData } : song
+        ),
+      }));
+    } catch (error) {
+      console.error('Error updating song:', error);
+      throw error;
+    }
+  },
+  
+  deleteSong: async (id) => {
+    try {
+      await deleteDoc(doc(db, 'songs', id));
+      
+      // Update local state immediately
+      set((state) => ({
+        songs: state.songs.filter((song) => song.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting song:', error);
+      throw error;
+    }
+  },
+
+  setTags: (tags) => set({ tags }),
+  
+  addTag: async (tagData) => {
+    try {
+      const newTag = {
+        ...tagData,
+        created_at: new Date().toISOString(),
+      };
+      
+      const docRef = await addDoc(collection(db, 'tags'), newTag);
+      
+      // Update local state immediately
+      set((state) => ({
+        tags: [...state.tags, { ...newTag, id: docRef.id }],
+      }));
+    } catch (error) {
+      console.error('Error adding tag:', error);
+      throw error;
+    }
+  },
+  
+  deleteTag: async (id) => {
+    try {
+      await deleteDoc(doc(db, 'tags', id));
+      
+      // Update local state immediately
+      set((state) => ({
+        tags: state.tags.filter((tag) => tag.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting tag:', error);
+      throw error;
+    }
+  },
+
+  setLanguageFilter: (filter) => set({ languageFilter: filter }),
+  setScriptType: (script) => set({ scriptType: script }),
+  setSearchQuery: (query) => set({ searchQuery: query }),
+
+  login: async (username, password) => {
+    // Fixed credentials: Yael/Yael
+    if (username === 'Yael' && password === 'Yael') {
+      set({ isAdminLoggedIn: true });
+      await AsyncStorage.setItem('isAdminLoggedIn', 'true');
+      return true;
+    }
+    return false;
+  },
+
+  logout: async () => {
+    set({ isAdminLoggedIn: false });
+    await AsyncStorage.removeItem('isAdminLoggedIn');
+  },
+
+  seedFirebaseData: async () => {
+    try {
+      console.log('Seeding Firebase with initial data...');
+      
+      // Check if data already exists
+      const songsSnapshot = await getDocs(collection(db, 'songs'));
+      const tagsSnapshot = await getDocs(collection(db, 'tags'));
+      
+      if (songsSnapshot.empty) {
+        console.log('Adding songs to Firebase...');
+        for (const song of mockSongs) {
+          const { id, ...songData } = song;
+          await addDoc(collection(db, 'songs'), songData);
+        }
+        console.log(`✅ Added ${mockSongs.length} songs to Firebase`);
+      } else {
+        console.log('Songs already exist in Firebase');
+      }
+      
+      if (tagsSnapshot.empty) {
+        console.log('Adding tags to Firebase...');
+        for (const tag of mockTags) {
+          const { id, ...tagData } = tag;
+          await addDoc(collection(db, 'tags'), tagData);
+        }
+        console.log(`✅ Added ${mockTags.length} tags to Firebase`);
+      } else {
+        console.log('Tags already exist in Firebase');
+      }
+    } catch (error) {
+      console.error('Error seeding Firebase:', error);
+      throw error;
+    }
+  },
+
+  initializeFirestoreListeners: () => {
+    try {
+      // Listen to songs collection
+      const songsQuery = query(collection(db, 'songs'));
+      onSnapshot(songsQuery, (snapshot) => {
+        const songs = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Song[];
+        set({ songs, isLoading: false });
+        console.log(`✅ Loaded ${songs.length} songs from Firebase`);
+      });
+
+      // Listen to tags collection
+      const tagsQuery = query(collection(db, 'tags'));
+      onSnapshot(tagsQuery, (snapshot) => {
+        const tags = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Tag[];
+        set({ tags });
+        console.log(`✅ Loaded ${tags.length} tags from Firebase`);
+      });
+    } catch (error) {
+      console.error('Error setting up Firestore listeners:', error);
+      // Fallback to mock data if Firebase fails
+      set({ songs: mockSongs, tags: mockTags, isLoading: false });
+    }
+  },
+
+  initialize: async () => {
+    try {
+      set({ isLoading: true });
+      
+      // Check admin login status
+      const isLoggedIn = await AsyncStorage.getItem('isAdminLoggedIn');
+      if (isLoggedIn === 'true') {
+        set({ isAdminLoggedIn: true });
+      }
+      
+      // Seed Firebase if empty (one-time operation)
+      await get().seedFirebaseData();
+      
+      // Set up real-time listeners
+      get().initializeFirestoreListeners();
+      
+    } catch (error) {
+      console.error('Failed to initialize app:', error);
+      // Fallback to mock data
+      set({ songs: mockSongs, tags: mockTags, isLoading: false });
+    }
+  },
+}));
