@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   alphabetGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
   },
   alphabetButton: {
     width: '12%',
@@ -343,6 +343,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
+    marginRight: '1.3%',
     elevation: 1,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
