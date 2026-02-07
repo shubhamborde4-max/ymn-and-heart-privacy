@@ -142,7 +142,7 @@ export default function SongDetailScreen() {
           </View>
 
           {/* Lyrics with Zoom */}
-          <PinchGestureHandler onGestureEvent={pinchHandler}>
+          <GestureDetector gesture={pinchGesture}>
             <Animated.View style={[styles.lyricsContainer, animatedStyle]}>
               {displayLyrics ? (
                 <Text style={styles.lyricsText}>{displayLyrics}</Text>
@@ -155,7 +155,7 @@ export default function SongDetailScreen() {
                 </View>
               )}
             </Animated.View>
-          </PinchGestureHandler>
+          </GestureDetector>
         </ScrollView>
       </View>
     </GestureHandlerRootView>
