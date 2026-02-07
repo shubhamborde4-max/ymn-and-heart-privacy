@@ -250,11 +250,16 @@ export const useAppStore = create<AppState>((set, get) => ({
         set({ isAdminLoggedIn: true });
       }
       
-      // Seed Firebase if empty (one-time operation)
-      await get().seedFirebaseData();
-      
-      // Set up real-time listeners
-      get().initializeFirestoreListeners();
+      // Try to seed Firebase if empty (one-time operation)
+      try {
+        await get().seedFirebaseData();
+        // Set up real-time listeners
+        get().initializeFirestoreListeners();
+      } catch (firebaseError) {
+        console.warn('Firebase not available, using local data:', firebaseError);
+        // Fallback to mock data if Firebase fails
+        set({ songs: mockSongs, tags: mockTags, isLoading: false });
+      }
       
     } catch (error) {
       console.error('Failed to initialize app:', error);
