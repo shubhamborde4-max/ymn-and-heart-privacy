@@ -123,7 +123,7 @@ export default function AdminDashboardScreen() {
       <FlatList
         data={songs}
         renderItem={renderSongItem}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item, index) => item.id || `song-${index}-${Date.now()}`}
         contentContainerStyle={styles.listContent}
       />
 
