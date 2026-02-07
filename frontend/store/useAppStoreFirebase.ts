@@ -224,10 +224,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       // Listen to songs collection
       const songsQuery = query(collection(db, 'songs'));
       onSnapshot(songsQuery, (snapshot) => {
-        const songs = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as Song[];
+        const songs = snapshot.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }))
+          .filter((song) => song.id) as Song[]; // Filter out any without ID
         set({ songs, isLoading: false });
         console.log(`✅ Loaded ${songs.length} songs from Firebase`);
       });
@@ -235,10 +237,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       // Listen to tags collection
       const tagsQuery = query(collection(db, 'tags'));
       onSnapshot(tagsQuery, (snapshot) => {
-        const tags = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as Tag[];
+        const tags = snapshot.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }))
+          .filter((tag) => tag.id) as Tag[]; // Filter out any without ID
         set({ tags });
         console.log(`✅ Loaded ${tags.length} tags from Firebase`);
       });
