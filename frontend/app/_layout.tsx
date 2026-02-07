@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useAppStore } from '../store/useAppStore';
+import { useAppStore } from '../store/useAppStoreFirebase';
 
 export default function RootLayout() {
   const initialize = useAppStore((state) => state.initialize);
