@@ -19,7 +19,12 @@ export default function SongDetailScreen() {
     return songs.find((s) => s.id === params.id);
   }, [songs, params.id]);
 
-  const [currentScript, setCurrentScript] = useState<ScriptType>('English');
+  const hasEnglishLyrics = !!song?.lyrics_english;
+  const hasDevanagariLyrics = !!song?.lyrics_devanagari;
+  
+  // Auto-select script based on available lyrics
+  const defaultScript: ScriptType = hasEnglishLyrics ? 'English' : 'Devanagari';
+  const [currentScript, setCurrentScript] = useState<ScriptType>(defaultScript);
 
   if (!song) {
     return (
@@ -32,8 +37,6 @@ export default function SongDetailScreen() {
     );
   }
 
-  const hasEnglishLyrics = !!song.lyrics_english;
-  const hasDevanagariLyrics = !!song.lyrics_devanagari;
   const canToggleScript = hasEnglishLyrics && hasDevanagariLyrics;
 
   const displayTitle =
@@ -44,7 +47,7 @@ export default function SongDetailScreen() {
   const displayLyrics =
     currentScript === 'Devanagari' && song.lyrics_devanagari
       ? song.lyrics_devanagari
-      : song.lyrics_english || '';
+      : song.lyrics_english || song.lyrics_devanagari || '';
 
   return (
     <View style={styles.container}>
