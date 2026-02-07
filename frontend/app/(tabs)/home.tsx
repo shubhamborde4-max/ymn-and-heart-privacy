@@ -140,9 +140,9 @@ export default function HomeScreen() {
       <View style={styles.filterSection}>
         <Text style={styles.filterLabel}>Song Language:</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {LANGUAGE_OPTIONS.map((lang) => (
+          {LANGUAGE_OPTIONS.map((lang, index) => (
             <TouchableOpacity
-              key={lang}
+              key={`lang-${lang}-${index}`}
               style={[
                 styles.filterChip,
                 languageFilter === lang && styles.filterChipActive,
