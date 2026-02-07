@@ -166,9 +166,9 @@ export default function HomeScreen() {
       <View style={styles.alphabetSection}>
         <Text style={styles.sectionTitle}>Browse by Alphabet</Text>
         <View style={styles.alphabetGrid}>
-          {alphabet.map((letter) => (
+          {alphabet.map((letter, index) => (
             <TouchableOpacity
-              key={letter}
+              key={`${letter}-${index}`}
               style={styles.alphabetButton}
               onPress={() => handleAlphabetPress(letter)}
             >
