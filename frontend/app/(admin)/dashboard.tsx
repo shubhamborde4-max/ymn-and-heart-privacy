@@ -191,9 +191,9 @@ export default function AdminDashboardScreen() {
 
             <Text style={styles.inputLabel}>Language</Text>
             <View style={styles.languageButtons}>
-              {(['English', 'Hindi', 'Marathi'] as const).map((lang) => (
+              {(['English', 'Hindi', 'Marathi'] as const).map((lang, index) => (
                 <TouchableOpacity
-                  key={lang}
+                  key={`edit-lang-${lang}-${index}`}
                   style={[
                     styles.languageButton,
                     editForm.song_language === lang && styles.languageButtonActive,
