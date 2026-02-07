@@ -78,8 +78,8 @@ export default function SettingsScreen() {
         <View style={styles.settingItem}>
           <Ionicons name="musical-notes" size={24} color="#888" />
           <View style={styles.settingTextContainer}>
-            <Text style={styles.settingText}>Lyrics App</Text>
-            <Text style={styles.settingSubtext}>Christian Hymns Collection</Text>
+            <Text style={styles.settingText}>Hymn & Heart</Text>
+            <Text style={styles.settingSubtext}>Christian Lyrics</Text>
           </View>
         </View>
       </View>
