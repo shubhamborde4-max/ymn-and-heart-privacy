@@ -118,9 +118,9 @@ export default function HomeScreen() {
         <View style={styles.searchResults}>
           <ScrollView style={styles.resultsScroll}>
             {searchResults.length > 0 ? (
-              searchResults.map((song) => (
+              searchResults.map((song, index) => (
                 <TouchableOpacity
-                  key={song.id}
+                  key={song.id || `song-${index}`}
                   style={styles.resultItem}
                   onPress={() => handleSongPress(song.id)}
                 >
