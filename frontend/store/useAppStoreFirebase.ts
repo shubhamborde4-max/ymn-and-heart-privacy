@@ -208,27 +208,41 @@ export const useAppStore = create<AppState>((set, get) => ({
       // Listen to songs collection
       const songsQuery = query(collection(db, 'songs'));
       onSnapshot(songsQuery, (snapshot) => {
-        const songs = snapshot.docs
-          .map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }))
-          .filter((song) => song.id) as Song[]; // Filter out any without ID
+        const songsMap = new Map<string, Song>();
+        
+        // Use Map to ensure no duplicates by ID
+        snapshot.docs.forEach((doc) => {
+          if (doc.id) {
+            songsMap.set(doc.id, {
+              id: doc.id,
+              ...doc.data(),
+            } as Song);
+          }
+        });
+        
+        const songs = Array.from(songsMap.values());
         set({ songs, isLoading: false });
-        console.log(`✅ Loaded ${songs.length} songs from Firebase`);
+        console.log(`✅ Loaded ${songs.length} songs from Firebase (deduplicated)`);
       });
 
       // Listen to tags collection
       const tagsQuery = query(collection(db, 'tags'));
       onSnapshot(tagsQuery, (snapshot) => {
-        const tags = snapshot.docs
-          .map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }))
-          .filter((tag) => tag.id) as Tag[]; // Filter out any without ID
+        const tagsMap = new Map<string, Tag>();
+        
+        // Use Map to ensure no duplicates by ID
+        snapshot.docs.forEach((doc) => {
+          if (doc.id) {
+            tagsMap.set(doc.id, {
+              id: doc.id,
+              ...doc.data(),
+            } as Tag);
+          }
+        });
+        
+        const tags = Array.from(tagsMap.values());
         set({ tags });
-        console.log(`✅ Loaded ${tags.length} tags from Firebase`);
+        console.log(`✅ Loaded ${tags.length} tags from Firebase (deduplicated)`);
       });
     } catch (error) {
       console.error('Error setting up Firestore listeners:', error);
