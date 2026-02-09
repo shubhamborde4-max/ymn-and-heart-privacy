@@ -102,12 +102,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   
   deleteSong: async (id) => {
     try {
+      // Delete from Firebase - the onSnapshot listener will automatically update local state
       await deleteDoc(doc(db, 'songs', id));
-      
-      // Update local state immediately
-      set((state) => ({
-        songs: state.songs.filter((song) => song.id !== id),
-      }));
+      console.log('✅ Song deleted from Firebase, waiting for listener update...');
     } catch (error) {
       console.error('Error deleting song:', error);
       throw error;
