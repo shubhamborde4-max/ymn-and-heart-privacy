@@ -91,14 +91,9 @@ export const useAppStore = create<AppState>((set, get) => ({
         updated_at: new Date().toISOString(),
       };
       
+      // Update in Firebase - the onSnapshot listener will automatically update local state
       await updateDoc(songRef, updateData);
-      
-      // Update local state immediately
-      set((state) => ({
-        songs: state.songs.map((song) =>
-          song.id === id ? { ...song, ...updateData } : song
-        ),
-      }));
+      console.log('✅ Song updated in Firebase, waiting for listener update...');
     } catch (error) {
       console.error('Error updating song:', error);
       throw error;
