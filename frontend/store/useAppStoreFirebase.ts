@@ -73,12 +73,10 @@ export const useAppStore = create<AppState>((set, get) => ({
         updated_at: new Date().toISOString(),
       };
       
-      const docRef = await addDoc(collection(db, 'songs'), newSong);
-      
-      // Update local state immediately
-      set((state) => ({
-        songs: [...state.songs, { ...newSong, id: docRef.id }],
-      }));
+      // Add to Firebase - the onSnapshot listener will automatically update local state
+      // Do NOT manually update local state here to avoid duplicate key errors
+      await addDoc(collection(db, 'songs'), newSong);
+      console.log('✅ Song added to Firebase, waiting for listener update...');
     } catch (error) {
       console.error('Error adding song:', error);
       throw error;
