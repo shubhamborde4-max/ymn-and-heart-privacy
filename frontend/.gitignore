@@ -7,6 +7,9 @@ node_modules/
 .expo/
 dist/
 web-build/
+
+# Metro cache
+.metro-cache/
 expo-env.d.ts
 
 # Native
