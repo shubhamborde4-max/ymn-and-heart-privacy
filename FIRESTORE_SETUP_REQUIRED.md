@@ -38,7 +38,7 @@ Click **Publish**.
 ### Step 3: Test the Connection
 
 Once you've done the above:
-1. Refresh the app: https://lyrics-browser-app.preview.emergentagent.com
+1. Refresh the app: https://lyrics-admin-deploy.preview.emergentagent.com
 2. Check browser console (F12 → Console tab)
 3. You should see: "✅ Loaded X songs from Firebase"
 4. All 9 hymns will automatically upload to Firestore!
