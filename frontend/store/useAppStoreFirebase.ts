@@ -120,12 +120,9 @@ export const useAppStore = create<AppState>((set, get) => ({
         created_at: new Date().toISOString(),
       };
       
-      const docRef = await addDoc(collection(db, 'tags'), newTag);
-      
-      // Update local state immediately
-      set((state) => ({
-        tags: [...state.tags, { ...newTag, id: docRef.id }],
-      }));
+      // Add to Firebase - the onSnapshot listener will automatically update local state
+      await addDoc(collection(db, 'tags'), newTag);
+      console.log('✅ Tag added to Firebase, waiting for listener update...');
     } catch (error) {
       console.error('Error adding tag:', error);
       throw error;
@@ -134,12 +131,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   
   deleteTag: async (id) => {
     try {
+      // Delete from Firebase - the onSnapshot listener will automatically update local state
       await deleteDoc(doc(db, 'tags', id));
-      
-      // Update local state immediately
-      set((state) => ({
-        tags: state.tags.filter((tag) => tag.id !== id),
-      }));
+      console.log('✅ Tag deleted from Firebase, waiting for listener update...');
     } catch (error) {
       console.error('Error deleting tag:', error);
       throw error;
